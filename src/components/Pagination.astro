@@ -1,0 +1,34 @@
+---
+import type { Page } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import { t, type Locale } from '../i18n/ui';
+import { localizedUrl, stripLocale } from '../utils';
+
+interface Props {
+  page: Page<CollectionEntry<'blog'>>;
+  locale: Locale;
+}
+
+const { page, locale } = Astro.props;
+const prev = page.url.prev ? localizedUrl(locale, stripLocale(page.url.prev)) : null;
+const next = page.url.next ? localizedUrl(locale, stripLocale(page.url.next)) : null;
+---
+
+{prev || next ? (
+  <nav class="pagination" aria-label="pagination">
+    {prev ? (
+      <a class="prev" href={prev}>
+        ← {t(locale, 'blog.pagination.prev')}
+      </a>
+    ) : (
+      <span />
+    )}
+    {next ? (
+      <a class="next" href={next}>
+        {t(locale, 'blog.pagination.next')} →
+      </a>
+    ) : (
+      <span />
+    )}
+  </nav>
+) : null}

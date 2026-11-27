@@ -1,0 +1,40 @@
+---
+import { siteConfig } from '../config';
+import { t, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const giscusLang = locale === 'zh' ? 'zh-CN' : 'en';
+---
+
+{
+  siteConfig.giscus.enabled && (
+    <div class="comments" id="comments">
+      <h2 class="comments-title">
+        {t(locale, 'comments.title')} · <span class="muted">giscus</span>
+      </h2>
+      <div class="giscus"></div>
+      <script
+        is:inline
+        src="https://giscus.app/client.js"
+        data-repo={siteConfig.giscus.repo}
+        data-repo-id={siteConfig.giscus.repoId}
+        data-category={siteConfig.giscus.category}
+        data-category-id={siteConfig.giscus.categoryId}
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="preferred_color_scheme"
+        data-lang={giscusLang}
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async
+      />
+    </div>
+  )
+}

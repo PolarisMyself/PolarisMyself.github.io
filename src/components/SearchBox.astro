@@ -1,0 +1,86 @@
+---
+interface Props {
+  placeholder: string;
+}
+
+const { placeholder } = Astro.props;
+---
+
+<div class="searchbox">
+  <input
+    id="search-input"
+    type="search"
+    autocomplete="off"
+    placeholder={placeholder}
+    aria-label={placeholder}
+  />
+  <div id="search-results" class="search-results"></div>
+</div>
+
+<script>
+  import { t, type Locale } from '../i18n/ui';
+
+  interface SearchEntry {
+    lang: string;
+    title: string;
+    description: string;
+    category: string;
+    tags: string[];
+    date: string;
+    url: string;
+    content: string;
+  }
+
+  const input = document.getElementById('search-input') as HTMLInputElement | null;
+  const results = document.getElementById('search-results') as HTMLDivElement | null;
+
+  if (input && results) {
+    // 从当前 URL 推断语言：/en/... 是英文，其余是中文（默认语言）
+    const lang: Locale = location.pathname.split('/').filter(Boolean)[0] === 'en' ? 'en' : 'zh';
+    let index: SearchEntry[] | null = null;
+
+    const esc = (s: string) =>
+      s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+    const highlight = (text: string, query: string) => {
+      const q = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return text.replace(new RegExp(`(${q})`, 'ig'), '<mark>$1</mark>');
+    };
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      if (!q) {
+        results.innerHTML = '';
+        return;
+      }
+      if (!index) {
+        const res = await fetch('/search.json');
+        index = (await res.json()) as SearchEntry[];
+      }
+
+      const hits = index
+        .filter((e) => e.lang === lang)
+        .filter(
+          (e) =>
+            e.title.toLowerCase().includes(q) ||
+            e.category.toLowerCase().includes(q) ||
+            e.tags.some((tag) => tag.toLowerCase().includes(q)) ||
+            e.description.toLowerCase().includes(q) ||
+            e.content.toLowerCase().includes(q),
+        )
+        .slice(0, 20);
+
+      results.innerHTML = hits.length
+        ? hits
+            .map(
+              (h) => `<a class="search-result" href="${h.url}">
+                <strong>${highlight(esc(h.title), q)}</strong>
+                <small>${esc(h.category)} · ${new Date(h.date).toLocaleDateString()}</small>
+                <span>${highlight(esc(h.description), q)}</span>
+              </a>`,
+            )
+            .join('')
+        : `<p class="empty">${t(lang, 'search.empty')}</p>`;
+    });
+  }
+</script>

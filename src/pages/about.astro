@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config';
+import { getLocaleFromUrl } from '../i18n/ui';
+
+// 关于页（默认中文）：/about/
+const locale = getLocaleFromUrl(Astro.url);
+---
+
+<BaseLayout title={locale === 'zh' ? '关于我' : 'About Me'} locale={locale}>
+  <!--
+    👇 这是「关于我」页面模板，把这几个板块的内容替换成你自己的信息即可。
+    改完直接保存，本地 `pnpm dev` 预览，提交推送后自动发布。
+  -->
+  <section class="hero">
+    <h1>{locale === 'zh' ? '关于我' : 'About Me'}</h1>
+    <p>
+      {locale === 'zh'
+        ? '这里放一段简短自我介绍：你是谁、做什么、关注什么。'
+        : 'A short self-introduction: who you are, what you do, and what you care about.'}
+    </p>
+  </section>
+
+  <div class="prose">
+    <h2>{locale === 'zh' ? '技能与兴趣' : 'Skills & Interests'}</h2>
+    <ul>
+      <li>{locale === 'zh' ? '技能一 / 技术方向' : 'Skill one / tech field'}</li>
+      <li>{locale === 'zh' ? '技能二 / 兴趣爱好' : 'Skill two / hobby'}</li>
+      <li>{locale === 'zh' ? '其他想展示的内容' : 'Anything else you want to show'}</li>
+    </ul>
+
+    <h2>{locale === 'zh' ? '联系我' : 'Contact'}</h2>
+    <p>
+      {locale === 'zh' ? 'GitHub：' : 'GitHub: '}
+      <a href={siteConfig.github} target="_blank" rel="noopener noreferrer">
+        @PolarisMyself
+      </a>
+      {locale === 'zh' ? '（也可通过站内评论或 Issues 联系）' : ' (or leave a comment / open an issue)'}
+    </p>
+  </div>
+</BaseLayout>

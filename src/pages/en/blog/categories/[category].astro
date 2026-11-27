@@ -1,0 +1,48 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import PostCard from '../../../../components/PostCard.astro';
+import { getLocaleFromUrl, t } from '../../../../i18n/ui';
+import { escapePathSegment, localizedUrl, unescapePathSegment } from '../../../../utils';
+
+// 英文分类归档页：/en/blog/categories/<分类>/
+export const getStaticPaths = (async () => {
+  const posts = await getCollection(
+    'blog',
+    ({ data, id }) => !data.draft && id.startsWith('en/'),
+  );
+  const categories = new Set(posts.map((post) => post.data.category));
+
+  return [...categories].map((category) => ({
+    params: { category: escapePathSegment(category) },
+  }));
+}) satisfies GetStaticPaths;
+
+const locale = getLocaleFromUrl(Astro.url);
+const category = unescapePathSegment(Astro.params.category!);
+
+const posts = (
+  await getCollection('blog', ({ data, id }) => !data.draft && id.startsWith('en/'))
+)
+  .filter((post) => post.data.category === category)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout title={`${t(locale, 'nav.categories')}: ${category}`} locale={locale}>
+  <h1>
+    <span class="muted">{t(locale, 'nav.categories')}:</span> {category}
+  </h1>
+  <p>
+    <a href={localizedUrl(locale, '/blog/categories/')}>
+      ← {t(locale, 'nav.categories')}
+    </a>
+  </p>
+
+  <div class="posts">
+    {posts.length === 0 && <p class="empty">{t(locale, 'blog.empty')}</p>}
+    {posts.map((post) => (
+      <PostCard post={post} locale={locale} />
+    ))}
+  </div>
+</BaseLayout>

@@ -1,0 +1,44 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostCard from '../../../components/PostCard.astro';
+import Pagination from '../../../components/Pagination.astro';
+import { getLocaleFromUrl, t } from '../../../i18n/ui';
+
+/**
+ * 英文博客列表页（URL 带 /en/ 前缀），按页分页。
+ * /en/blog/         第 1 页
+ * /en/blog/2/       第 2 页（以此类推）
+ */
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = (
+    await getCollection('blog', ({ data, id }) => !data.draft && id.startsWith('en/'))
+  ).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+  return paginate(posts, { pageSize: 5 });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+---
+
+<BaseLayout
+  title={
+    page.currentPage === 1
+      ? t(locale, 'blog.latest')
+      : `${t(locale, 'blog.latest')} · ${page.currentPage}`
+  }
+  locale={locale}
+>
+  <h1>{t(locale, 'blog.latest')}</h1>
+
+  <div class="posts">
+    {page.data.length === 0 && <p class="empty">{t(locale, 'blog.empty')}</p>}
+    {page.data.map((post) => (
+      <PostCard post={post} locale={locale} />
+    ))}
+  </div>
+
+  <Pagination page={page} locale={locale} />
+</BaseLayout>

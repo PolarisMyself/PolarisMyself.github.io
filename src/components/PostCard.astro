@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { t, type Locale } from '../i18n/ui';
+import { formatDate, localizedUrl, slugFromId } from '../utils';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  locale: Locale;
+}
+
+const { post, locale } = Astro.props;
+const slug = slugFromId(post.id);
+const href = localizedUrl(locale, `/blog/${slug}/`);
+---
+
+<article>
+  <a class="post-card" href={href}>
+    <div class="post-meta">
+      <span class="pill">{post.data.category}</span>
+      <time datetime={post.data.pubDate.toISOString()}>
+        {formatDate(post.data.pubDate, locale)}
+      </time>
+      {post.data.tags.slice(0, 4).map((tag) => (
+        <span class="tag">#{tag}</span>
+      ))}
+    </div>
+    <h2>{post.data.title}</h2>
+    <p>{post.data.description}</p>
+    <span class="read-more">{t(locale, 'blog.readMore')} →</span>
+  </a>
+</article>

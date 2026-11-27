@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { getLocaleFromUrl, t } from '../../../../i18n/ui';
+import { escapePathSegment, localizedUrl } from '../../../../utils';
+
+// 英文分类列表页：/en/blog/categories/
+const locale = getLocaleFromUrl(Astro.url);
+
+const posts = await getCollection(
+  'blog',
+  ({ data, id }) => !data.draft && id.startsWith('en/'),
+);
+
+const counts = new Map<string, number>();
+for (const post of posts) {
+  counts.set(post.data.category, (counts.get(post.data.category) ?? 0) + 1);
+}
+const categories = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout title={t(locale, 'nav.categories')} locale={locale}>
+  <h1>{t(locale, 'nav.categories')}</h1>
+  <p class="muted">{categories.length} categories</p>
+
+  {categories.length === 0 ? (
+    <p class="empty">{t(locale, 'blog.empty')}</p>
+  ) : (
+    <div class="cloud">
+      {categories.map(([category, count]) => (
+        <a href={localizedUrl(locale, `/blog/categories/${escapePathSegment(category)}/`)}>
+          {category} <small>{count}</small>
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>

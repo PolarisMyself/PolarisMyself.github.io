@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchBox from '../components/SearchBox.astro';
+import { getLocaleFromUrl, t } from '../i18n/ui';
+
+// 搜索页（默认中文）：/search/
+const locale = getLocaleFromUrl(Astro.url);
+---
+
+<BaseLayout title={t(locale, 'nav.search')} locale={locale}>
+  <h1>{t(locale, 'nav.search')}</h1>
+  <p class="muted">{t(locale, 'search.hint')}</p>
+  <SearchBox placeholder={t(locale, 'search.placeholder')} />
+</BaseLayout>

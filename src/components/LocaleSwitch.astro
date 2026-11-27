@@ -1,0 +1,20 @@
+---
+import type { Locale } from '../i18n/ui';
+import { stripLocale } from '../utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+// 切换语言时保留当前页面路径（文章页可能只有单语言内容，切换后若 404 属正常，稍后可在导航处返回）
+const other: Locale = locale === 'zh' ? 'en' : 'zh';
+const path = stripLocale(Astro.url.pathname);
+const otherHref =
+  other === 'zh' ? (path === '/' ? '/' : path) : `/${other}${path === '/' ? '' : path}`;
+---
+
+<a class="locale-switch" href={otherHref} hreflang={other}>
+  {other === 'zh' ? '中文' : 'EN'}
+</a>

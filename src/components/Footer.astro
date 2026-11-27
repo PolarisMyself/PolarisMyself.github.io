@@ -1,0 +1,22 @@
+---
+import { siteConfig } from '../config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>© {year} {siteConfig.author}</span>
+    <span>
+      <a href="/rss.xml">RSS</a>
+      {' · '}
+      <a href={siteConfig.github} target="_blank" rel="noopener noreferrer">
+        GitHub
+      </a>
+      {' · '}Powered by{' '}
+      <a href="https://astro.build" target="_blank" rel="noopener noreferrer">
+        Astro
+      </a>
+    </span>
+  </div>
+</footer>

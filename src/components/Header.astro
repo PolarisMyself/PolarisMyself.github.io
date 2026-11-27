@@ -1,0 +1,50 @@
+---
+import { siteConfig } from '../config';
+import { t, type Locale } from '../i18n/ui';
+import { localizedUrl, stripLocale } from '../utils';
+import LocaleSwitch from './LocaleSwitch.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const current = stripLocale(Astro.url.pathname);
+
+const links = [
+  { path: '/', key: 'nav.home' },
+  { path: '/blog/', key: 'nav.blog' },
+  { path: '/blog/tags/', key: 'nav.tags' },
+  { path: '/blog/categories/', key: 'nav.categories' },
+  { path: '/about/', key: 'nav.about' },
+  { path: '/search/', key: 'nav.search' },
+] as const;
+
+function isActive(path: string): boolean {
+  if (path === '/') return current === '/';
+  return current === path || (current.startsWith(path) && path !== '/');
+}
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={localizedUrl(locale, '/')}>
+      {siteConfig.name}
+    </a>
+    <nav class="site-nav" aria-label="primary">
+      {links.map((link) => (
+        <a
+          href={localizedUrl(locale, link.path)}
+          aria-current={isActive(link.path) ? 'page' : undefined}
+        >
+          {t(locale, link.key)}
+        </a>
+      ))}
+    </nav>
+    <div class="nav-extra">
+      <LocaleSwitch locale={locale} />
+      <ThemeToggle />
+    </div>
+  </div>
+</header>

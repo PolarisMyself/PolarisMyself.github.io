@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { siteConfig } from '../config';
+import { getLocaleFromUrl, t } from '../i18n/ui';
+import { localizedUrl } from '../utils';
+
+// 默认语言（中文）首页：/
+const locale = getLocaleFromUrl(Astro.url);
+
+const posts = (
+  await getCollection('blog', ({ data, id }) => !data.draft && id.startsWith('zh/'))
+)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 5);
+---
+
+<BaseLayout locale={locale}>
+  <section class="hero">
+    <h1>{siteConfig.name}</h1>
+    <p>{siteConfig.description}</p>
+    <p>{t(locale, 'home.welcome')}</p>
+    <a class="btn" href={localizedUrl(locale, '/about/')}>
+      {t(locale, 'nav.about')}
+    </a>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>{t(locale, 'home.recent')}</h2>
+      <a href={localizedUrl(locale, '/blog/')}>
+        {t(locale, 'home.viewAll')} →
+      </a>
+    </div>
+    <div class="posts">
+      {posts.length === 0 && <p class="empty">{t(locale, 'blog.empty')}</p>}
+      {posts.map((post) => (
+        <PostCard post={post} locale={locale} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

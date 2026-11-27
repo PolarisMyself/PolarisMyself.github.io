@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getLocaleFromUrl, t } from '../../../i18n/ui';
+import { escapePathSegment, localizedUrl } from '../../../utils';
+
+// 中文标签列表页：/blog/tags/
+const locale = getLocaleFromUrl(Astro.url);
+
+const posts = await getCollection(
+  'blog',
+  ({ data, id }) => !data.draft && id.startsWith('zh/'),
+);
+
+// 统计每个标签的文章数（tag -> count），按数量倒序
+const counts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+}
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout title={t(locale, 'nav.tags')} locale={locale}>
+  <h1>{t(locale, 'nav.tags')}</h1>
+  <p class="muted">{tags.length} tags</p>
+
+  {tags.length === 0 ? (
+    <p class="empty">{t(locale, 'blog.empty')}</p>
+  ) : (
+    <div class="cloud">
+      {tags.map(([tag, count]) => (
+        <a href={localizedUrl(locale, `/blog/tags/${escapePathSegment(tag)}/`)}>
+          #{tag} <small>{count}</small>
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>

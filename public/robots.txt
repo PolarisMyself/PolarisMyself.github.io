@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://polarismyself.github.io/sitemap-index.xml
